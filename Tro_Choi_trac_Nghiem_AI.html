@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm: Giới thiệu về Trí tuệ Nhân tạo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .bounce-in { animation: bounceIn 0.6s ease-out; }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pulse-correct { animation: pulseCorrect 0.6s ease-in-out; }
+        @keyframes pulseCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); background-color: #10b981; }
+            100% { transform: scale(1); }
+        }
+        .shake-wrong { animation: shakeWrong 0.6s ease-in-out; }
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen py-8">
+    <div class="container mx-auto px-4 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8 bounce-in">
+            <div class="bg-white rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center card-shadow">
+                <span class="text-4xl">🤖</span>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2">Trắc nghiệm Tin học 12</h1>
+            <p class="text-xl text-blue-100">Giới thiệu về Trí tuệ Nhân tạo</p>
+            <div class="mt-4 bg-white/20 rounded-full px-6 py-2 inline-block">
+                <span class="text-white font-medium">📚 Sách Cánh Diều</span>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="bg-white rounded-2xl card-shadow p-8 mb-6">
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-600">Tiến độ</span>
+                    <span id="progressText" class="text-sm font-medium text-blue-600">1/10</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="progressBar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-500" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <div class="mb-8">
+                <h2 id="questionNumber" class="text-lg font-semibold text-gray-500 mb-3">Câu hỏi 1</h2>
+                <h3 id="questionText" class="text-2xl font-bold text-gray-800 leading-relaxed"></h3>
+            </div>
+
+            <!-- Options -->
+            <div id="optionsContainer" class="space-y-4 mb-8">
+                <!-- Options will be inserted here -->
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex justify-between items-center">
+                <button id="prevBtn" class="px-6 py-3 bg-gray-200 text-gray-600 rounded-xl font-medium hover:bg-gray-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    ← Câu trước
+                </button>
+                <div class="text-center">
+                    <div id="score" class="text-lg font-bold text-blue-600">Điểm: 0/0</div>
+                </div>
+                <button id="nextBtn" class="px-6 py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Câu tiếp →
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container (Hidden initially) -->
+        <div id="resultsContainer" class="bg-white rounded-2xl card-shadow p-8 text-center hidden">
+            <div class="mb-6">
+                <div id="resultIcon" class="text-8xl mb-4"></div>
+                <h2 id="resultTitle" class="text-3xl font-bold mb-2"></h2>
+                <p id="resultMessage" class="text-xl text-gray-600 mb-6"></p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-blue-50 rounded-xl p-6">
+                    <div class="text-3xl font-bold text-blue-600" id="finalScore">0</div>
+                    <div class="text-gray-600">Điểm số</div>
+                </div>
+                <div class="bg-green-50 rounded-xl p-6">
+                    <div class="text-3xl font-bold text-green-600" id="correctCount">0</div>
+                    <div class="text-gray-600">Câu đúng</div>
+                </div>
+                <div class="bg-red-50 rounded-xl p-6">
+                    <div class="text-3xl font-bold text-red-600" id="wrongCount">0</div>
+                    <div class="text-gray-600">Câu sai</div>
+                </div>
+            </div>
+
+            <button id="restartBtn" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-bold text-lg hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105">
+                🔄 Làm lại
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Trí tuệ nhân tạo (AI) là gì?",
+                options: [
+                    "Khả năng của máy tính thực hiện các tác vụ thông minh như con người",
+                    "Một loại phần mềm chỉ dùng để chơi game",
+                    "Hệ thống chỉ có thể tính toán số học",
+                    "Công nghệ chỉ dành cho robot"
+                ],
+                correct: 0
+            },
+            {
+                question: "Ai được coi là 'cha đẻ' của trí tuệ nhân tạo?",
+                options: [
+                    "Bill Gates",
+                    "Alan Turing",
+                    "Steve Jobs",
+                    "Mark Zuckerberg"
+                ],
+                correct: 1
+            },
+            {
+                question: "Machine Learning (Học máy) là gì?",
+                options: [
+                    "Quá trình dạy máy tính cách sử dụng phần mềm",
+                    "Phương pháp để máy tính tự học từ dữ liệu",
+                    "Cách lắp ráp máy tính",
+                    "Kỹ thuật sửa chữa máy tính"
+                ],
+                correct: 1
+            },
+            {
+                question: "Deep Learning (Học sâu) dựa trên mô hình nào?",
+                options: [
+                    "Mô hình toán học phức tạp",
+                    "Mạng nơ-ron nhân tạo",
+                    "Hệ thống cơ sở dữ liệu",
+                    "Thuật toán sắp xếp"
+                ],
+                correct: 1
+            },
+            {
+                question: "Ứng dụng nào KHÔNG phải của AI?",
+                options: [
+                    "Nhận dạng giọng nói",
+                    "Xe tự lái",
+                    "Dự báo thời tiết",
+                    "Máy tính bỏ túi thông thường"
+                ],
+                correct: 3
+            },
+            {
+                question: "Chatbot hoạt động dựa trên nguyên lý nào?",
+                options: [
+                    "Xử lý ngôn ngữ tự nhiên (NLP)",
+                    "Chỉ dựa vào cơ sở dữ liệu có sẵn",
+                    "Kết nối internet tốc độ cao",
+                    "Phần cứng máy tính mạnh"
+                ],
+                correct: 0
+            },
+            {
+                question: "Big Data có vai trò gì trong AI?",
+                options: [
+                    "Không có vai trò gì",
+                    "Chỉ để lưu trữ thông tin",
+                    "Cung cấp dữ liệu để huấn luyện mô hình AI",
+                    "Chỉ dùng để tính toán"
+                ],
+                correct: 2
+            },
+            {
+                question: "Thuật toán nào thường được sử dụng trong AI?",
+                options: [
+                    "Thuật toán sắp xếp nổi bọt",
+                    "Thuật toán di truyền",
+                    "Thuật toán tìm kiếm tuyến tính",
+                    "Thuật toán sắp xếp chèn"
+                ],
+                correct: 1
+            },
+            {
+                question: "Computer Vision (Thị giác máy tính) được ứng dụng trong:",
+                options: [
+                    "Chỉ trong y học",
+                    "Nhận dạng khuôn mặt, phân tích hình ảnh",
+                    "Chỉ trong game",
+                    "Chỉ trong âm nhạc"
+                ],
+                correct: 1
+            },
+            {
+                question: "Thách thức lớn nhất của AI hiện tại là gì?",
+                options: [
+                    "Thiếu máy tính",
+                    "Đạo đức và tính minh bạch trong quyết định",
+                    "Không có internet",
+                    "Giá thành quá rẻ"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let answered = false;
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Câu hỏi ${currentQuestion + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('progressText').textContent = `${currentQuestion + 1}/10`;
+            document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / 10) * 100}%`;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option-button p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all';
+                optionDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full border-2 border-gray-300 flex items-center justify-center mr-4 font-bold text-gray-500">
+                            ${String.fromCharCode(65 + index)}
+                        </div>
+                        <span class="text-lg">${option}</span>
+                    </div>
+                `;
+                optionDiv.onclick = () => selectOption(index, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Reset states
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            updateScore();
+        }
+
+        function selectOption(index, element) {
+            if (answered) return;
+
+            // Remove previous selections
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-100', 'border-green-500', 'bg-green-100', 'border-red-500', 'bg-red-100');
+                btn.classList.add('border-gray-200');
+            });
+
+            selectedAnswer = index;
+            element.classList.remove('border-gray-200');
+            element.classList.add('border-blue-500', 'bg-blue-100');
+            
+            // Check answer immediately
+            setTimeout(() => {
+                checkAnswer();
+            }, 500);
+        }
+
+        function checkAnswer() {
+            if (selectedAnswer === null || answered) return;
+
+            answered = true;
+            const correct = questions[currentQuestion].correct;
+            const options = document.querySelectorAll('.option-button');
+
+            if (selectedAnswer === correct) {
+                score++;
+                options[selectedAnswer].classList.remove('border-blue-500', 'bg-blue-100');
+                options[selectedAnswer].classList.add('border-green-500', 'bg-green-100', 'pulse-correct');
+            } else {
+                options[selectedAnswer].classList.remove('border-blue-500', 'bg-blue-100');
+                options[selectedAnswer].classList.add('border-red-500', 'bg-red-100', 'shake-wrong');
+                options[correct].classList.add('border-green-500', 'bg-green-100');
+            }
+
+            // Disable all options
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+
+            document.getElementById('nextBtn').disabled = false;
+            updateScore();
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = `Điểm: ${score}/${currentQuestion + (answered ? 1 : 0)}`;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                // Don't change score when going back
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('resultsContainer').classList.add('bounce-in');
+
+            const percentage = (score / questions.length) * 100;
+            let resultIcon, resultTitle, resultMessage;
+
+            if (percentage >= 80) {
+                resultIcon = '🏆';
+                resultTitle = 'Xuất sắc!';
+                resultMessage = 'Bạn đã nắm vững kiến thức về AI!';
+            } else if (percentage >= 60) {
+                resultIcon = '👍';
+                resultTitle = 'Tốt!';
+                resultMessage = 'Bạn có hiểu biết khá tốt về AI.';
+            } else if (percentage >= 40) {
+                resultIcon = '📚';
+                resultTitle = 'Cần cố gắng thêm!';
+                resultMessage = 'Hãy ôn tập thêm về AI nhé.';
+            } else {
+                resultIcon = '💪';
+                resultTitle = 'Hãy học thêm!';
+                resultMessage = 'Bạn cần tìm hiểu thêm về AI.';
+            }
+
+            document.getElementById('resultIcon').textContent = resultIcon;
+            document.getElementById('resultTitle').textContent = resultTitle;
+            document.getElementById('resultMessage').textContent = resultMessage;
+            document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('wrongCount').textContent = questions.length - score;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        // Event listeners
+        document.getElementById('nextBtn').onclick = nextQuestion;
+        document.getElementById('prevBtn').onclick = prevQuestion;
+        document.getElementById('restartBtn').onclick = restartQuiz;
+
+        // Initialize quiz
+        loadQuestion();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96e10ff8c1413912',t:'MTc1NTAxMzEzNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
